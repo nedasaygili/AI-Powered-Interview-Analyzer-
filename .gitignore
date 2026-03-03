@@ -201,6 +201,18 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
+# --- Projeye Özel ---
+# Mülakat video ve ses dosyalarını repo'ya yüklemiyoruz
+*.mp4
+*.avi
+*.mov
+*.mp3
+*.wav
+temp_videos/
+
+# Streamlit'in özel şifre saklama klasörü
+.streamlit/
+
 # Marimo
 marimo/_static/
 marimo/_lsp/
