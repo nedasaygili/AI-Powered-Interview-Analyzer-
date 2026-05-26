@@ -12,16 +12,17 @@ def mulakat_analiz_et(transkript):
     model = genai.GenerativeModel('models/gemini-3-flash-preview')
     
     prompt = f"""
-    Aşağıdaki mülakat metnini bir İK uzmanı gibi analiz et ve SADECE aşağıdaki JSON formatında cevap ver. 
-    Başka hiçbir açıklama metni ekleme.
+    Aşağıdaki mülakat metnini bir İnsan Kaynakları (İK) uzmanı gibi analiz et. 
+    Adayın özgüvenini, konuşma akıcılığını ve profesyonel iletişim becerilerini en detaylı şekilde değerlendir.
+    SADECE aşağıdaki JSON formatında cevap ver. Başka hiçbir açıklama metni ekleme.
     
     Metin: "{transkript}"
     
     İstediğim JSON formatı:
     {{
-        "teknik_puan": 85,
-        "iletisim_puanı": 90,
-        "ozet_yorum": "Adayın performansı şöyledir..."
+        "ozguven": (0-100 arası bir sayı),
+        "iletisim": (0-100 arası bir sayı),
+        "ozet_yorum": "Adayın özgüveni ve hitabeti hakkında profesyonel bir değerlendirme."
     }}
     """
     
