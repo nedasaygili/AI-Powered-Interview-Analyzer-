@@ -1,0 +1,9 @@
+@echo off
+echo Backend baslatiliyor...
+start "Backend" cmd /k "cd /d D:\RecruitVision\backend && .\venv\Scripts\activate && set "WHISPER_MODEL=medium" && set "WHISPER_LANGUAGE=tr" && .\venv\Scripts\uvicorn.exe api:app"
+
+echo 25 saniye bekleniyor...
+timeout /t 25 /nobreak
+
+echo Frontend baslatiliyor...
+start "Frontend" cmd /k "cd /d D:\RecruitVision\frontend && python -m streamlit run app.py"

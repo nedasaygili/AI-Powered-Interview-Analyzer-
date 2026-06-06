@@ -1,0 +1,19 @@
+# Computer Vision
+opencv-python
+mediapipe
+
+# Audio / Speech
+moviepy
+openai-whisper
+
+# Emotion analysis
+deepface
+tf-keras
+
+# API
+fastapi
+uvicorn[standard]
+
+# Utilities
+numpy
+pandas
