@@ -1,108 +1,118 @@
-# RecruitVision — AI Destekli Mülakat Analiz Sistemi
+# RecruitVision: AI-Powered Interview Analyzer
 
-Mülakat videolarını yapay zeka ile analiz eden, adayın göz teması, özgüven, konuşma akıcılığı ve duygu durumunu ölçen bir web uygulaması.
+RecruitVision analyzes a recorded job interview and returns a structured report on eye contact, confidence signals, emotions and speaking fluency. It combines computer vision, speech recognition and text analysis in a single pipeline.
 
-## Proje Ekibi
+Developed as a Computer Engineering graduation project by a team of two.
 
-- **Emin Badur** — Backend (CV analizi, ses işleme, NLP, FastAPI)
-- **Neda Filiz Saygılı** — Frontend (Streamlit arayüzü, Gemini AI entegrasyonu, PDF rapor)
+> The interface and the generated feedback are in Turkish.
 
-## Sistem Mimarisi
+## How it works
 
-Kullanıcı videoyu Streamlit arayüzünden yükler. Video FastAPI backend'e gönderilir. Backend sırasıyla yüz/göz analizi (MediaPipe), ses çıkarma ve transkript (Whisper), duygu analizi (DeepFace) ve NLP analizi yapar. Sonuçlar JSON rapor olarak frontend'e döner. Frontend radar grafik, teknik bulgular ve Gemini AI yorumuyla sonuçları gösterir. PDF rapor indirilebilir.
+```mermaid
+flowchart LR
+    A[Streamlit UI] -->|video| B[FastAPI]
+    B --> C[MediaPipe<br/>face, gaze, head pose]
+    C --> D[Whisper<br/>transcript]
+    D --> E[DeepFace<br/>emotions]
+    E --> F[Text analysis<br/>fluency]
+    F --> G[JSON report]
+    G --> A
+    A --> H[Gemini commentary]
+    A --> I[PDF report]
+```
 
-## Kullanılan Teknolojiler
+1. The user uploads a video in the Streamlit app.
+2. The API returns a job ID immediately and runs the analysis in the background.
+3. The app polls the job until the report is ready, then shows scores, a radar chart and written feedback.
+4. Gemini can add an HR-style commentary, and the result can be downloaded as a PDF.
 
-### Backend
-- **FastAPI** — REST API sunucusu
-- **MediaPipe** — Yüz mesh tespiti, göz ve baş takibi
-- **DeepFace** — Duygu analizi (TensorFlow tabanlı)
-- **OpenAI Whisper** — Konuşma-metin dönüştürme (medium model, Türkçe)
-- **MoviePy** — Videodan ses çıkarma
+## Technical highlights
 
-### Frontend
-- **Streamlit** — Web arayüzü
-- **Plotly** — Radar grafik
-- **Google Gemini** — AI tabanlı mülakat değerlendirmesi
-- **FPDF + Matplotlib** — PDF rapor üretimi
+- **Gaze and head pose:** MediaPipe Face Mesh landmarks with OpenCV `solvePnP` to estimate where the candidate is looking
+- **Blink and mouth tracking:** computed from eye and mouth aspect ratios
+- **Speech-aware emotion analysis:** frames where the mouth is open are skipped, because talking distorts DeepFace predictions
+- **Transcription:** OpenAI Whisper, configured for Turkish with the medium model
+- **Fluency analysis:** Turkish and English filler words, repetitions, vocabulary richness and speaking rate, written without external NLP libraries
+- **Asynchronous API:** upload, status, result and cleanup endpoints
 
-## Kurulum
+## Tech stack
 
-### Gereksinimler
-- Python 3.11
-- FFmpeg
+| Layer | Technologies |
+|---|---|
+| Backend | Python 3.11, FastAPI, MediaPipe, OpenCV, DeepFace, TensorFlow, OpenAI Whisper, MoviePy |
+| Frontend | Streamlit, Plotly, Google Gemini, FPDF, Matplotlib |
 
-### Backend
+## Scoring
+
+| Metric | Weight | Source |
+|---|---|---|
+| Eye contact | 30% | MediaPipe |
+| Confidence signals | 30% | MediaPipe (gaze, head stability, mouth movement, face presence) |
+| Positivity | 25% | DeepFace |
+| Face presence | 15% | MediaPipe |
+
+Grades: A (85+), B (70+), C (55+), D (40+), F (below 40).
+
+## API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/analyze` | Upload a video and start the analysis |
+| GET | `/report/{job_id}` | Get the job status or the finished report |
+| DELETE | `/report/{job_id}` | Delete the job and its files |
+| GET | `/health` | Check that the server is running |
+
+## Getting started
+
+**Requirements:** Windows, Python 3.11, FFmpeg and a Gemini API key.
+
+**Backend**
 
 ```bash
 cd backend
 python -m venv venv
 .\venv\Scripts\activate
-pip install numpy==1.26.4
-pip install tensorflow==2.17.0 tf-keras
-pip install opencv-python mediapipe
-pip install moviepy openai-whisper
-pip install deepface
-pip install fastapi uvicorn[standard] pandas python-multipart
+pip install -r requirements.txt
 ```
 
-### Frontend
+**Frontend** (in a second terminal)
 
 ```bash
 cd frontend
-pip install streamlit plotly requests fpdf2 matplotlib
-pip install google-genai python-dotenv
+pip install -r requirements.txt
 ```
 
-Frontend klasöründe `.env` dosyası oluşturun:
+Create a `.env` file inside `frontend`:
 
 ```
 GEMINI_API_KEY=your_api_key_here
 ```
 
-## Çalıştırma
-
-### Otomatik (Önerilen)
-
-`projeyi_baslat.bat` dosyasına çift tıklayın. Backend ve frontend otomatik başlar, tarayıcı açılır.
-
-### Manuel
-
-**Terminal 1 — Backend:**
+**Run:** double-click `projeyi_baslat.bat`. It starts both the backend and the frontend. To start them manually:
 
 ```bash
+# Terminal 1, in Command Prompt
 cd backend
 .\venv\Scripts\activate
 set WHISPER_MODEL=medium
 set WHISPER_LANGUAGE=tr
-.\venv\Scripts\uvicorn.exe api:app
-```
+uvicorn api:app
 
-**Terminal 2 — Frontend:**
-
-```bash
+# Terminal 2
 cd frontend
 python -m streamlit run app.py
 ```
 
-Uygulama: `http://localhost:8501`
+The app opens at `http://localhost:8501`.
 
-## API Endpoints
+## Limitations
 
-| Method | Endpoint | Açıklama |
-|--------|----------|----------|
-| POST | `/analyze` | Video yükle, analiz başlat |
-| GET | `/report/{job_id}` | Analiz sonucunu sorgula |
-| DELETE | `/report/{job_id}` | Job temizle |
-| GET | `/health` | Sunucu durumu |
+- Scores are heuristic and have not been validated against human evaluators. This is an academic prototype and should not be used to make real hiring decisions.
+- Jobs are kept in memory, so they are lost when the server restarts.
 
-## Analiz Metrikleri ve Ağırlıklar
+## Team
 
-| Metrik | Ağırlık | Kaynak |
-|--------|---------|--------|
-| Göz teması | %30 | MediaPipe |
-| Özgüven | %30 | MediaPipe |
-| Pozitiflik | %25 | DeepFace |
-| Yüz varlığı | %15 | MediaPipe |
-
-**Not sistemi:** A (85+), B (70+), C (55+), D (40+), F (40 altı)
+| Developer | Role |
+|---|---|
+| [Emin Badur](https://github.com/eminbadur) | Backend: computer vision, audio processing, text analysis, FastAPI |
+| [Neda Filiz Saygılı](https://github.com/nedasaygili) | Frontend: Streamlit interface, Gemini integration, PDF report |
