@@ -2,7 +2,7 @@
 
 RecruitVision analyzes a recorded job interview and returns a structured report on eye contact, confidence signals, emotions and speaking fluency. It combines computer vision, speech recognition and text analysis in a single pipeline.
 
-Developed as a Computer Engineering graduation project by a team of two.
+Developed as a Computer Engineering project by a team of two.
 
 > The interface and the generated feedback are in Turkish.
 
